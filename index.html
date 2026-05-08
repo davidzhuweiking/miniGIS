@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>H5 GIS 数据可视化系统</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+</head>
+<body>
+  <div class="gis-container">
+    <div class="map-wrapper">
+      <div id="map"></div>
+
+      <div class="toolbar">
+        <button class="tool-btn" data-tool="measure-distance" data-tooltip="距离测量">
+          <i class="fas fa-ruler"></i>
+        </button>
+        <button class="tool-btn" data-tool="measure-area" data-tooltip="面积测量">
+          <i class="fas fa-draw-polygon"></i>
+        </button>
+        <button class="tool-btn" data-tool="add-marker" data-tooltip="添加标注">
+          <i class="fas fa-map-marker-alt"></i>
+        </button>
+        
+        <div class="toolbar-divider"></div>
+        
+        <button class="tool-btn" id="panel-toggle" data-tooltip="图层管理">
+          <i class="fas fa-layer-group"></i>
+        </button>
+        <button class="tool-btn" id="data-toggle" data-tooltip="数据下载">
+          <i class="fas fa-database"></i>
+        </button>
+        
+        <div class="toolbar-divider"></div>
+        
+        <button class="tool-btn" id="fullscreen-toggle" data-tooltip="全屏">
+          <i class="fas fa-expand"></i>
+        </button>
+        <button class="tool-btn" data-tool="download" data-tooltip="导出数据">
+          <i class="fas fa-download"></i>
+        </button>
+        <button class="tool-btn" data-tool="clear" data-tooltip="清除标注">
+          <i class="fas fa-trash-alt"></i>
+        </button>
+      </div>
+
+      <div id="layer-panel" class="layer-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fas fa-layer-group"></i>
+            图层管理
+          </div>
+          <button class="panel-close" id="close-layer-panel">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="panel-content">
+          <div class="layer-group">
+            <div class="layer-group-title">底图切换</div>
+            <select id="basemap-select" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.15); background: var(--card-bg); color: var(--text-primary); font-size: 13px; outline: none;">
+              <option value="osm">OpenStreetMap</option>
+              <option value="gaode">高德地图</option>
+              <option value="satellite">卫星影像</option>
+              <option value="terrain">地形图</option>
+              <option value="dark">暗色地图</option>
+            </select>
+          </div>
+
+          <div class="layer-group">
+            <div class="layer-group-title">矢量图层</div>
+            
+            <div class="layer-item" data-layer="countries">
+              <div class="layer-item-header">
+                <div class="layer-item-name">
+                  <span class="layer-icon" style="background: linear-gradient(135deg, #8b5cf6, #a78bfa);">
+                    <i class="fas fa-globe-americas"></i>
+                  </span>
+                  行政区划边界
+                </div>
+                <div class="layer-toggle" data-layer="countries"></div>
+              </div>
+              <div class="layer-opacity">
+                <label>透明度</label>
+                <input type="range" class="opacity-slider" data-layer="countries" min="0" max="1" step="0.1" value="1">
+              </div>
+            </div>
+
+            <div class="layer-item" data-layer="rivers">
+              <div class="layer-item-header">
+                <div class="layer-item-name">
+                  <span class="layer-icon" style="background: linear-gradient(135deg, #06b6d4, #22d3ee);">
+                    <i class="fas fa-water"></i>
+                  </span>
+                  水系分布
+                </div>
+                <div class="layer-toggle" data-layer="rivers"></div>
+              </div>
+              <div class="layer-opacity">
+                <label>透明度</label>
+                <input type="range" class="opacity-slider" data-layer="rivers" min="0" max="1" step="0.1" value="1">
+              </div>
+            </div>
+
+            <div class="layer-item" data-layer="cities">
+              <div class="layer-item-header">
+                <div class="layer-item-name">
+                  <span class="layer-icon" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">
+                    <i class="fas fa-city"></i>
+                  </span>
+                  世界城市
+                </div>
+                <div class="layer-toggle" data-layer="cities"></div>
+              </div>
+              <div class="layer-opacity">
+                <label>透明度</label>
+                <input type="range" class="opacity-slider" data-layer="cities" min="0" max="1" step="0.1" value="1">
+              </div>
+            </div>
+
+            <div class="layer-item" data-layer="earthquakes">
+              <div class="layer-item-header">
+                <div class="layer-item-name">
+                  <span class="layer-icon" style="background: linear-gradient(135deg, #ef4444, #f87171);">
+                    <i class="fas fa-bolt"></i>
+                  </span>
+                  地震数据
+                </div>
+                <div class="layer-toggle" data-layer="earthquakes"></div>
+              </div>
+              <div class="layer-opacity">
+                <label>透明度</label>
+                <input type="range" class="opacity-slider" data-layer="earthquakes" min="0" max="1" step="0.1" value="1">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="data-panel" class="data-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fas fa-database"></i>
+            免费数据源
+          </div>
+          <button class="panel-close" id="close-data-panel">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="data-panel-content">
+          <div class="data-source-card" data-source="countries">
+            <div class="data-source-icon">
+              <i class="fas fa-globe-americas"></i>
+            </div>
+            <div class="data-source-name">行政区划边界</div>
+            <div class="data-source-desc">全球国家边界数据，点击加载 GeoJSON</div>
+            <button class="download-btn" onclick="GISApp.loadDataSource('countries')">
+              <i class="fas fa-cloud-download-alt"></i> 加载数据
+            </button>
+          </div>
+
+          <div class="data-source-card" data-source="rivers">
+            <div class="data-source-icon" style="background: linear-gradient(135deg, #06b6d4, #10b981);">
+              <i class="fas fa-water"></i>
+            </div>
+            <div class="data-source-name">水系分布</div>
+            <div class="data-source-desc">全球主要河流湖泊矢量数据</div>
+            <button class="download-btn" onclick="GISApp.loadDataSource('rivers')">
+              <i class="fas fa-cloud-download-alt"></i> 加载数据
+            </button>
+          </div>
+
+          <div class="data-source-card" data-source="cities">
+            <div class="data-source-icon" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">
+              <i class="fas fa-city"></i>
+            </div>
+            <div class="data-source-name">世界城市</div>
+            <div class="data-source-desc">全球主要城市点位数据</div>
+            <button class="download-btn" onclick="GISApp.loadDataSource('cities')">
+              <i class="fas fa-cloud-download-alt"></i> 加载数据
+            </button>
+          </div>
+
+          <div class="data-source-card" data-source="earthquakes">
+            <div class="data-source-icon" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">
+              <i class="fas fa-bolt"></i>
+            </div>
+            <div class="data-source-name">地震数据</div>
+            <div class="data-source-desc">USGS 近期地震事件实时数据</div>
+            <button class="download-btn" onclick="GISApp.loadDataSource('earthquakes')">
+              <i class="fas fa-cloud-download-alt"></i> 加载数据
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-item">
+          <i class="fas fa-crosshairs"></i>
+          <span class="status-coords" id="coords-display">0.000000, 0.000000</span>
+        </div>
+        <div class="status-item">
+          <i class="fas fa-search"></i>
+          <span class="status-scale" id="scale-display">1:1000000</span>
+        </div>
+        <div class="status-item" style="margin-left: auto;">
+          <span style="color: var(--text-muted); font-size: 11px;">H5 GIS 系统 v1.0 | 数据来源: OpenStreetMap, Natural Earth</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="loading-overlay" class="loading-overlay">
+      <div class="loading-spinner"></div>
+      <div class="loading-text" id="loading-text">加载中...</div>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title" id="modal-title">测量结果</div>
+          <button class="modal-close" id="modal-close">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/layers.js"></script>
+  <script src="assets/js/tools.js"></script>
+  <script src="assets/js/app.js"></script>
+
+  <style>
+    .leaflet-popup-content-wrapper {
+      background: var(--panel-bg);
+      color: var(--text-primary);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .leaflet-popup-tip {
+      background: var(--panel-bg);
+    }
+    .leaflet-popup-content {
+      margin: 12px 16px;
+    }
+    .leaflet-container a.leaflet-popup-close-button {
+      color: var(--text-secondary);
+    }
+    .custom-popup .leaflet-popup-content-wrapper {
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+  </style>
+</body>
+</html>
